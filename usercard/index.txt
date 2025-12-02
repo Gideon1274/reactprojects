@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Counter Manager</title>
+    <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/babel-standalone@7.22.9/babel.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Boang Counter Component
+        function Boang({ id, count, onIncrement, onReset }) {
+            return (
+                <div className="counter-card">
+                    <span className="counter-title">Boang #{id}</span>
+                    <span className="counter-value">{count}</span>
+                    <div className="counter-buttons">
+                        <button
+                            onClick={() => onIncrement(id)}
+                            className="increment-btn"
+                        >
+                            Increment
+                        </button>
+                        <button
+                            onClick={() => onReset(id)}
+                            className="reset-btn"
+                        >
+                            Reset
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        // Counter Manager Component
+        function CounterManager() {
+            const [counters, setCounters] = React.useState([]);
+            const totalCount = counters.reduce((sum, counter) => sum + counter.count, 0);
+
+            const addCounter = () => {
+                setCounters([...counters, { id: counters.length + 1, count: 0 }]);
+            };
+
+            const incrementCounter = (id) => {
+                setCounters(
+                    counters.map((counter) =>
+                        counter.id === id ? { ...counter, count: counter.count + 1 } : counter
+                    )
+                );
+            };
+
+            const resetCounter = (id) => {
+                setCounters(
+                    counters.map((counter) =>
+                        counter.id === id ? { ...counter, count: 0 } : counter
+                    )
+                );
+            };
+
+            const resetAllCounters = () => {
+                setCounters(counters.map((counter) => ({ ...counter, count: 0 })));
+            };
+
+            return (
+                <div className="container">
+                    <h1 className="app-title">Counter Manager</h1>
+                    <div className="controls">
+                        <button onClick={addCounter} className="add-btn">
+                            Add New Boang
+                        </button>
+                        <button onClick={resetAllCounters} className="reset-all-btn">
+                            Reset All
+                        </button>
+                    </div>
+                    <div className="total-count">
+                        Total Count: <span className="total-value">{totalCount}</span>
+                    </div>
+                    <div className="counters">
+                        {counters.length === 0 ? (
+                            <p className="no-counters">No Boang counters yet. Add one!</p>
+                        ) : (
+                            counters.map((counter) => (
+                                <Boang
+                                    key={counter.id}
+                                    id={counter.id}
+                                    count={counter.count}
+                                    onIncrement={incrementCounter}
+                                    onReset={resetCounter}
+                                />
+                            ))
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        // Render the app
+        ReactDOM.render(<CounterManager />, document.getElementById('root'));
+    </script>
+</body>
+</html>
